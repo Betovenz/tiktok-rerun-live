@@ -1,0 +1,34 @@
+{
+  "poses": {
+    "idle": "/uploads/videos/1797526958441_shopee_live_4464_20751198_1759484272439.mp4",
+    "wave": "/uploads/videos/1797526958441_shopee_live_4464_20751198_1759484272439.mp4",
+    "talk": "/uploads/videos/1797526958441_shopee_live_4464_20751198_1759484272439.mp4",
+    "gift": "/uploads/videos/1797526958441_shopee_live_4464_20751198_1759484272439.mp4"
+  },
+  "products": [
+    {
+      "id": "prod-1",
+      "name": "เซรั่มหน้าใสสูตรเข้มข้น 30ml",
+      "price": "299",
+      "originalPrice": "590",
+      "badge": "FLASH SALE",
+      "image": ""
+    }
+  ],
+  "activeProductId": "prod-1",
+  "autoRotateProductSec": 15,
+  "effects": {
+    "filter": "beauty",
+    "faceSticker": "none",
+    "faceOverlayUrl": "",
+    "showChat": true,
+    "showProductCard": true,
+    "bannerText": "🔥 โปรพิเศษเฉพาะในไลฟ์ กดตะกร้าล่างซ้ายเลย!",
+    "mirrorVideo": false
+  },
+  "aiSettings": {
+    "provider": "fal",
+    "falKey": "",
+    "replicateToken": ""
+  }
+}

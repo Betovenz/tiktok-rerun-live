@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Rerun Live · Scene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #07060f; overflow: hidden; font-family: 'Kanit', sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; height: 100vh; width: auto; max-width: 100vw; aspect-ratio: 9/16; object-fit: contain; }
+  video { position: fixed; width: 1px; height: 1px; opacity: 0.001; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<video id="vidA" playsinline loop crossorigin="anonymous"></video>
+<video id="vidB" playsinline loop crossorigin="anonymous"></video>
+<script src="/scene/stream-capture.js"></script>
+<script src="/scene/scene.js"></script>
+</body>
+</html>

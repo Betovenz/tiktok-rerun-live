@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Rerun Live · แผงควบคุมขายสินค้า AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d14;
+    --panel: #141824;
+    --card: #1b2030;
+    --border: #2a3147;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #fe2c55;
+    --accent2: #25f4ee;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Kanit', sans-serif;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    max-height: 480px;
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 0 auto;
+  }
+  .preview-box iframe { width: 100%; height: 100%; border: 0; }
+  .main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .content {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  h2, h3 { margin: 0 0 12px; font-weight: 600; }
+  h3 { font-size: 16px; color: #e2e8f0; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="password"], input[type="number"], select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  button {
+    background: #2b334d;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  button.primary { background: var(--accent); }
+  button.ok { background: var(--ok); color: #052e16; }
+  button.warn { background: var(--warn); color: #111827; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #262f47;
+    color: var(--muted);
+  }
+  .pill.live { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
+  .pill.err { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .feed-list { max-height: 180px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .feed-item { background: var(--bg); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); }
+  .prod-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .status-bar { font-size: 12px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="row" style="justify-content:space-between;">
+    <strong style="font-size:16px;">🎬 พรีวิวไลฟ์ 9:16</strong>
+    <span id="broadcastPill" class="pill">รอเริ่มไลฟ์</span>
+  </div>
+  <div class="preview-box">
+    <iframe src="/" title="Live Scene Preview"></iframe>
+  </div>
+
+  <div class="card" style="margin-bottom:0; padding:12px;">
+    <h3 style="margin-bottom:8px;">🎮 ทดสอบสลับท่าทาง / จำลองแชท</h3>
+    <div class="row" style="margin-bottom:8px;">
+      <button onclick="triggerPose('idle')">🟢 ยืนขาย</button>
+      <button onclick="triggerPose('wave')">👋 ทักทาย</button>
+      <button onclick="triggerPose('talk')">💬 ตอบแชท</button>
+      <button onclick="triggerPose('gift')">🎁 ขอบคุณ</button>
+    </div>
+    <div class="row">
+      <button onclick="simEvent('join')">+ คนเข้าห้อง</button>
+      <button onclick="simEvent('chat')">+ คอมเมนต์</button>
+      <button onclick="simEvent('gift')">+ ส่งของขวัญ</button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <nav class="tabs">
+    <button class="tab active" data-tab="poses">1. คลิปท่าทางรีรัน</button>
+    <button class="tab" data-tab="ai">2. AI เปลี่ยนหน้า & ท่าทาง</button>
+    <button class="tab" data-tab="shop">3. สินค้า & เอฟเฟกต์</button>
+    <button class="tab" data-tab="live">4. ไลฟ์สด TikTok</button>
+  </nav>
+
+  <div class="content">
+    <!-- TAB 1: POSES -->
+    <section id="tab-poses" class="pane active">
+      <div class="card">
+        <h3>📤 อัปโหลดวิดีโอตัวเองเข้าคลัง</h3>
+        <div class="row">
+          <input type="file" id="videoUploadInput" accept="video/*">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+            <input type="checkbox" id="convert916"> แปลงเป็นแนวตั้ง 9:16 ด้วย FFmpeg (ติ๊กเฉพาะคลิปแนวนอน)
+          </label>
+          <button class="primary" onclick="uploadFile('videos', 'videoUploadInput', 'convert916')">อัปโหลดวิดีโอ</button>
+        </div>
+        <div id="uploadVideoStatus" class="status-bar"></div>
+      </div>
+
+      <div class="card">
+        <h3>🎭 กำหนดคลิปประจำท่าทาง (สลับอัตโนมัติเมื่อมีคนดูโต้ตอบ)</h3>
+        <div class="grid2">
+          <div>
+            <label>🟢 ท่าหลัก / ยืนขายสินค้า (Idle Loop)</label>
+            <select id="pose-idle" onchange="savePose('idle', this.value)"></select>
+          </div>
+          <div>
+            <label>👋 ท่าทักทาย (เมื่อมีคนเข้าห้อง/กดไลค์)</label>
+            <select id="pose-wave" onchange="savePose('wave', this.value)"></select>
+          </div>
+          <div>
+            <label>💬 ท่าพูดตอบ (เมื่อมีคนคอมเมนต์)</label>
+            <select id="pose-talk" onchange="savePose('talk', this.value)"></select>
+          </div>
+          <div>
+            <label>🎁 ท่าดีใจ/ขอบคุณ (เมื่อมีคนส่งของขวัญ)</label>
+            <select id="pose-gift" onchange="savePose('gift', this.value)"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI GENERATOR -->
+    <section id="tab-ai" class="pane">
+      <div class="card">
+        <h3>🧑 อัปโหลดรูปใบหน้า (สำหรับเปลี่ยนหน้า หรือสร้างท่าทาง)</h3>
+        <div class="row">
+          <input type="file" id="faceUploadInput" accept="image/*">
+          <button class="primary" onclick="uploadFile('faces', 'faceUploadInput')">อัปโหลดรูปหน้า</button>
+        </div>
+        <div id="uploadFaceStatus" class="status-bar"></div>
+      </div>
+
+      <div class="card">
+        <h3>✨ สร้างคลิป AI เปลี่ยนหน้า & ท่าทาง (Cloud API · fal.ai)</h3>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div>
+            <label>โหมด AI</label>
+            <select id="aiMode">
+              <option value="faceswap">Face Swap (เปลี่ยนหน้าในวิดีโอเป็นหน้าใหม่)</option>
+              <option value="liveportrait">LivePortrait (เอารูปหน้ามาขยับท่าทางตามคลิป)</option>
+            </select>
+          </div>
+          <div>
+            <label>กำหนดผลลัพธ์ลงท่าทางอัตโนมัติ</label>
+            <select id="aiAssignPose">
+              <option value="">เก็บเข้าคลังอย่างเดียว</option>
+              <option value="idle">ใช้เป็นท่าหลัก (Idle)</option>
+              <option value="wave">ใช้เป็นท่าทักทาย (Wave)</option>
+              <option value="talk">ใช้เป็นท่าตอบแชท (Talk)</option>
+              <option value="gift">ใช้เป็นท่าขอบคุณ (Gift)</option>
+            </select>
+          </div>
+          <div>
+            <label>เลือกวิดีโอต้นฉบับ (ท่าทาง)</label>
+            <select id="aiSourceVideo"></select>
+          </div>
+          <div>
+            <label>เลือกรูปใบหน้าเป้าหมาย</label>
+            <select id="aiTargetFace"></select>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <div style="flex:1;">
+            <label>FAL_KEY (สำหรับเชื่อมต่อ fal.ai API)</label>
+            <input type="password" id="falKeyInput" placeholder="ใส่ fal.ai API key (ถ้าเคยใส่แล้วเว้นว่างได้)">
+          </div>
+          <button onclick="saveAiKey()" style="margin-top:18px;">บันทึก Key</button>
+        </div>
+        <button class="primary" onclick="runAiGenerate()">🚀 เริ่มสร้างคลิป AI</button>
+        <div id="aiGenStatus" class="status-bar"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SHOP & EFFECTS -->
+    <section id="tab-shop" class="pane">
+      <div class="card">
+        <h3>🎨 เอฟเฟกต์ภาพ & ป้ายข้อความ</h3>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div>
+            <label>ฟิลเตอร์สีผิว/ความงาม</label>
+            <select id="fxFilter" onchange="saveEffects()">
+              <option value="beauty">Beauty (สว่างใส)</option>
+              <option value="warm">Warm (โทนอุ่น)</option>
+              <option value="vivid">Vivid (สีสดคมชัด)</option>
+              <option value="none">ปกติ</option>
+            </select>
+          </div>
+          <div>
+            <label>สติกเกอร์ AR บนหน้าจอ</label>
+            <select id="fxSticker" onchange="saveEffects()">
+              <option value="none">ไม่ใส่</option>
+              <option value="crown">👑 มงกุฎ</option>
+              <option value="sunglasses">🕶️ แว่นตา</option>
+              <option value="cat">🐱 หูแมว</option>
+              <option value="mask">🎭 หน้ากาก</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>แบนเนอร์โปรโมชันด้านบน</label>
+          <input type="text" id="fxBanner" onchange="saveEffects()">
+        </div>
+        <div class="row">
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text);">
+            <input type="checkbox" id="fxShowProduct" onchange="saveEffects()"> แสดงป้ายสินค้า
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text);">
+            <input type="checkbox" id="fxShowChat" onchange="saveEffects()"> แสดงแชทบนจอ
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text);">
+            <input type="checkbox" id="fxMirror" onchange="saveEffects()"> กลับด้านวิดีโอ (Mirror)
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛍️ จัดการรายการสินค้า (ปักตะกร้าบนไลฟ์)</h3>
+        <div class="grid2" style="margin-bottom:10px;">
+          <div><label>ชื่อสินค้า</label><input type="text" id="prodName" placeholder="เช่น ครีมกันแดด SPF50+"></div>
+          <div><label>ป้ายโปร (Badge)</label><input type="text" id="prodBadge" placeholder="FLASH SALE"></div>
+          <div><label>ราคาขาย (บาท)</label><input type="text" id="prodPrice" placeholder="199"></div>
+          <div><label>ราคาเต็ม (ขีดฆ่า)</label><input type="text" id="prodOrig" placeholder="390"></div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="file" id="prodImgInput" accept="image/*">
+          <button class="primary" onclick="addProduct()">+ เพิ่มสินค้า</button>
+        </div>
+        <div id="productList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIKTOK LIVE -->
+    <section id="tab-live" class="pane">
+      <div class="card">
+        <h3>📡 สตรีมไลฟ์สดขึ้น TikTok</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <button onclick="sendWs({ type: 'account_login', accountId: 'default' })">🔑 ล็อกอินบัญชี TikTok</button>
+          <button onclick="sendWs({ type: 'account_logout', accountId: 'default' })">ออกจากระบบ</button>
+          <span id="accountStatus" class="pill">ยังไม่ได้ล็อกอิน</span>
+        </div>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div>
+            <label>โหมดการสตรีม</label>
+            <select id="streamMode" onchange="document.getElementById('rtmpBox').style.display = this.value === 'rtmp' ? 'block' : 'none'">
+              <option value="auto">สร้างห้อง TikTok อัตโนมัติ (ต้องล็อกอิน)</option>
+              <option value="rtmp">ใส่ RTMP URL เอง (Custom RTMP)</option>
+            </select>
+          </div>
+          <div>
+            <label>ชื่อห้องไลฟ์</label>
+            <input type="text" id="streamTitle" value="ไลฟ์สดขายสินค้า ราคาพิเศษ!">
+          </div>
+        </div>
+        <div id="rtmpBox" style="display:none; margin-bottom:12px;">
+          <label>RTMP Server + Stream Key</label>
+          <input type="text" id="rtmpUrlInput" placeholder="rtmps://...">
+        </div>
+        <div class="row">
+          <button class="ok" onclick="startBroadcast()">▶ เริ่มไลฟ์สด</button>
+          <button class="warn" onclick="stopBroadcast()">⏹ หยุดไลฟ์สด</button>
+        </div>
+        <div id="broadcastError" class="status-bar" style="color:#f87171;"></div>
+      </div>
+
+      <div class="card">
+        <h3>💬 ดึงแชท & ของขวัญสดจาก TikTok (เพื่อให้ AI สลับท่าทางอัตโนมัติ)</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="ttUsername" placeholder="ใส่ @username ของช่องที่กำลังไลฟ์" style="flex:1;">
+          <button class="primary" onclick="sendWs({ type: 'tiktok_connect', username: document.getElementById('ttUsername').value })">เชื่อมต่อแชท</button>
+          <button onclick="sendWs({ type: 'tiktok_disconnect' })">ตัดการเชื่อมต่อ</button>
+        </div>
+        <div id="ttStatus" class="status-bar">สถานะ: ปิดอยู่</div>
+        <div class="feed-list" id="feedList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+let ws = null;
+let appState = null;
+let library = { videos: [], faces: [], products: [] };
+
+document.querySelectorAll('.tab').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+function sendWs(msg) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
+}
+
+function triggerPose(pose) {
+  sendWs({ type: 'trigger_pose', pose, durationMs: pose === 'idle' ? 0 : 5000 });
+}
+
+function simEvent(kind) {
+  sendWs({ type: 'simulate_event', kind });
+}
+
+function connectWs() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'init') {
+      appState = msg.state;
+      library = msg.library;
+      renderAll();
+      renderAccounts(msg.accounts);
+      renderBroadcast(msg.broadcast);
+      renderTikTok(msg.tiktok);
+      (msg.feed || []).reverse().forEach(prependFeed);
+    } else if (msg.type === 'state') {
+      appState = msg.state;
+      renderAll();
+    } else if (msg.type === 'library') {
+      library = msg.library;
+      renderLibrarySelects();
+    } else if (msg.type === 'accounts') {
+      renderAccounts(msg.accounts);
+    } else if (msg.type === 'broadcast') {
+      renderBroadcast(msg.broadcast);
+    } else if (msg.type === 'tiktok_status') {
+      renderTikTok(msg.status);
+    } else if (msg.type === 'event') {
+      prependFeed(msg.event);
+    }
+  };
+  ws.onclose = () => setTimeout(connectWs, 2000);
+}
+connectWs();
+
+function renderLibrarySelects() {
+  const vidOpts = ['<option value="">-- ยังไม่เลือก --</option>']
+    .concat(library.videos.map((v) => `<option value="${v.url}">${v.name}</option>`)).join('');
+  ['pose-idle', 'pose-wave', 'pose-talk', 'pose-gift', 'aiSourceVideo'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    el.innerHTML = vidOpts;
+    if (prev) el.value = prev;
+  });
+
+  if (appState?.poses) {
+    for (const k of ['idle', 'wave', 'talk', 'gift']) {
+      const el = document.getElementById('pose-' + k);
+      if (el) el.value = appState.poses[k] || '';
+    }
+  }
+
+  const faceEl = document.getElementById('aiTargetFace');
+  if (faceEl) {
+    faceEl.innerHTML = ['<option value="">-- เลือกรูปหน้า --</option>']
+      .concat(library.faces.map((f) => `<option value="${f.url}">${f.name}</option>`)).join('');
+  }
+}
+
+function renderAll() {
+  renderLibrarySelects();
+  if (!appState) return;
+  const fx = appState.effects || {};
+  document.getElementById('fxFilter').value = fx.filter || 'beauty';
+  document.getElementById('fxSticker').value = fx.faceSticker || 'none';
+  document.getElementById('fxBanner').value = fx.bannerText || '';
+  document.getElementById('fxShowProduct').checked = !!fx.showProductCard;
+  document.getElementById('fxShowChat').checked = !!fx.showChat;
+  document.getElementById('fxMirror').checked = !!fx.mirrorVideo;
+
+  const listEl = document.getElementById('productList');
+  listEl.innerHTML = (appState.products || []).map((p) => `
+    <div class="prod-item">
+      <div>
+        <strong>${p.name}</strong> <span class="pill">฿${p.price}</span>
+        ${p.id === appState.activeProductId ? '<span class="pill live">กำลังปักหมุด</span>' : ''}
+      </div>
+      <div class="row">
+        <button onclick="pinProduct('${p.id}')">📌 ปักหมุด</button>
+        <button onclick="removeProduct('${p.id}')">ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAccounts(accts) {
+  const a = (accts || []).find((x) => x.id === 'default');
+  const el = document.getElementById('accountStatus');
+  if (a?.loggedIn) {
+    el.textContent = `ล็อกอินแล้ว: @${a.username || 'user'}`;
+    el.className = 'pill live';
+  } else {
+    el.textContent = 'ยังไม่ได้ล็อกอิน';
+    el.className = 'pill';
+  }
+}
+
+function renderBroadcast(b) {
+  const pill = document.getElementById('broadcastPill');
+  const err = document.getElementById('broadcastError');
+  err.textContent = b?.error || '';
+  if (b?.state === 'live') {
+    pill.textContent = `LIVE (${b.encoder || 'FFmpeg'})`;
+    pill.className = 'pill live';
+  } else if (b?.state === 'error') {
+    pill.textContent = 'เกิดข้อผิดพลาด';
+    pill.className = 'pill err';
+  } else if (b?.state === 'starting') {
+    pill.textContent = 'กำลังเริ่ม...';
+    pill.className = 'pill';
+  } else {
+    pill.textContent = 'รอเริ่มไลฟ์';
+    pill.className = 'pill';
+  }
+}
+
+function renderTikTok(st) {
+  const el = document.getElementById('ttStatus');
+  if (!st) return;
+  el.textContent = `สถานะ: ${st.state} ${st.username ? '(@' + st.username + ')' : ''} ${st.viewers ? '· ผู้ชม ' + st.viewers : ''} ${st.error ? '· ' + st.error : ''}`;
+}
+
+function prependFeed(ev) {
+  const el = document.getElementById('feedList');
+  const div = document.createElement('div');
+  div.className = 'feed-item';
+  div.textContent = ev.kind === 'gift'
+    ? `🎁 ${ev.name} ส่งของขวัญ ${ev.coins} เหรียญ`
+    : ev.kind === 'join'
+      ? `👋 ${ev.name} เข้าร่วมไลฟ์`
+      : `💬 ${ev.name}: ${ev.text || ''}`;
+  el.prepend(div);
+  while (el.children.length > 30) el.lastChild.remove();
+}
+
+async function uploadFile(kind, inputId, convertCheckboxId) {
+  const input = document.getElementById(inputId);
+  const file = input.files?.[0];
+  if (!file) return alert('กรุณาเลือกไฟล์ก่อน');
+  const statusEl = document.getElementById(kind === 'videos' ? 'uploadVideoStatus' : 'uploadFaceStatus');
+  const mb = (file.size / (1024 * 1024)).toFixed(1);
+  if (statusEl) statusEl.textContent = `กำลังอัปโหลด (${mb} MB)...`;
+
+  const convert = convertCheckboxId && document.getElementById(convertCheckboxId)?.checked ? '1' : '0';
+  try {
+    const res = await fetch(`/api/upload?kind=${kind}&name=${encodeURIComponent(file.name)}&convert916=${convert}`, {
+      method: 'POST',
+      body: file,
+    });
+    const data = await res.json();
+    if (statusEl) statusEl.textContent = data.ok ? `✅ อัปโหลดสำเร็จ: ${data.url}` : `❌ ผิดพลาด: ${data.error}`;
+    input.value = '';
+    return data.url || '';
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ อัปโหลดไม่สำเร็จ: ${err?.message || err}`;
+    return '';
+  }
+}
+
+function savePose(pose, url) {
+  sendWs({ type: 'update_state', patch: { poses: { [pose]: url } } });
+}
+
+function saveEffects() {
+  sendWs({
+    type: 'update_state',
+    patch: {
+      effects: {
+        filter: document.getElementById('fxFilter').value,
+        faceSticker: document.getElementById('fxSticker').value,
+        bannerText: document.getElementById('fxBanner').value,
+        showProductCard: document.getElementById('fxShowProduct').checked,
+        showChat: document.getElementById('fxShowChat').checked,
+        mirrorVideo: document.getElementById('fxMirror').checked,
+      },
+    },
+  });
+}
+
+async function addProduct() {
+  const name = document.getElementById('prodName').value.trim();
+  const price = document.getElementById('prodPrice').value.trim();
+  if (!name || !price) return alert('กรุณาใส่ชื่อสินค้าและราคา');
+  let image = '';
+  const imgInput = document.getElementById('prodImgInput');
+  if (imgInput.files?.[0]) {
+    const res = await fetch(`/api/upload?kind=products&name=${encodeURIComponent(imgInput.files[0].name)}`, {
+      method: 'POST',
+      body: imgInput.files[0],
+    });
+    const d = await res.json();
+    if (d.ok) image = d.url;
+    imgInput.value = '';
+  }
+  const prod = {
+    id: 'prod-' + Date.now(),
+    name,
+    price,
+    originalPrice: document.getElementById('prodOrig').value.trim(),
+    badge: document.getElementById('prodBadge').value.trim(),
+    image,
+  };
+  const products = [...(appState.products || []), prod];
+  sendWs({ type: 'update_state', patch: { products, activeProductId: prod.id } });
+  document.getElementById('prodName').value = '';
+  document.getElementById('prodPrice').value = '';
+  document.getElementById('prodOrig').value = '';
+  document.getElementById('prodBadge').value = '';
+}
+
+function pinProduct(id) {
+  sendWs({ type: 'update_state', patch: { activeProductId: id } });
+}
+
+function removeProduct(id) {
+  const products = (appState.products || []).filter((p) => p.id !== id);
+  sendWs({ type: 'update_state', patch: { products } });
+}
+
+function saveAiKey() {
+  const falKey = document.getElementById('falKeyInput').value.trim();
+  if (!falKey) return;
+  sendWs({ type: 'update_state', patch: { aiSettings: { falKey } } });
+  document.getElementById('falKeyInput').value = '';
+  document.getElementById('aiGenStatus').textContent = 'บันทึก FAL_KEY เรียบร้อยแล้ว';
+}
+
+async function runAiGenerate() {
+  const videoUrl = document.getElementById('aiSourceVideo').value;
+  const faceUrl = document.getElementById('aiTargetFace').value;
+  const mode = document.getElementById('aiMode').value;
+  const assignPose = document.getElementById('aiAssignPose').value;
+  if (!videoUrl || !faceUrl) return alert('กรุณาเลือกวิดีโอต้นฉบับและรูปใบหน้าเป้าหมาย');
+
+  const st = document.getElementById('aiGenStatus');
+  st.textContent = '⏳ กำลังส่งงานไปประมวลผลที่ fal.ai (อาจใช้เวลา 30-90 วินาที)...';
+  const res = await fetch('/api/ai/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode, videoUrl, faceUrl, assignPose }),
+  });
+  const data = await res.json();
+  st.textContent = data.ok ? `✅ สร้างคลิป AI สำเร็จ: ${data.url}` : `❌ ผิดพลาด: ${data.error}`;
+}
+
+function startBroadcast() {
+  sendWs({
+    type: 'broadcast_start',
+    opts: {
+      id: 'default',
+      mode: document.getElementById('streamMode').value,
+      accountId: 'default',
+      title: document.getElementById('streamTitle').value,
+      rtmpUrl: document.getElementById('rtmpUrlInput').value,
+    },
+  });
+}
+
+function stopBroadcast() {
+  sendWs({ type: 'broadcast_stop', id: 'default' });
+}
+</script>
+</body>
+</html>
